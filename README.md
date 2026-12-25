@@ -1,6 +1,6 @@
-# AI Agents – Notion-Integrated Automation Toolkit
+# Job Posting to Resume
 
-A growing collection of command-line "agents" that plug directly into your Notion workspace.  Each agent automates a specific workflow – starting today with a **Resume Tailoring** agent and with many more to come.
+Extract structured details from a job posting into Notion and generate a tailored PDF resume from that record.
 
 ---
 
@@ -8,8 +8,8 @@ A growing collection of command-line "agents" that plug directly into your Notio
 
 ```bash
 # 1 Create env (Python 3.12) and activate
-conda create -n ai-agents python=3.12 -y
-conda activate ai-agents
+conda create -n job-posting-to-resume python=3.12 -y
+conda activate job-posting-to-resume
 
 # 2 Install project
 pip install -e .
@@ -90,7 +90,7 @@ When you create properties in your Notion database you can add special tags in t
 ## 🗂️ Key Project Structure
 
 ```
-ai_agents/
+job-posting-to-resume/
 ├─ data/                 # LaTeX template & prompt files
 ├─ src/
 │  ├─ common/            # Shared services (Notion, OpenAI, …)
