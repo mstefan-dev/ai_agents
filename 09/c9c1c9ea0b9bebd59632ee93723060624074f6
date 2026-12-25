@@ -1,0 +1,21 @@
+tests/metadata_extraction/test_extractor_service.py
+  s_058d2f40f0f8db::t_a73a59617f310d 4-5,11,104-140
+README.md
+  s_058d2f40f0f8db::t_a73a59617f310d 1,3,11-12,93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "09c9c1c9ea0b9bebd59632ee93723060624074f6",
+  "prompts": {},
+  "sessions": {
+    "s_058d2f40f0f8db": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a241-616d-7940-88c1-a9d019395e0a",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Massimo Stefan <me@mstefan.dev>"
+    }
+  }
+}
