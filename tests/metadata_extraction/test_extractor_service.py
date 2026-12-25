@@ -1,12 +1,14 @@
 """Tests for the ExtractorService class."""
 
 from collections.abc import Generator
+from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
 
-from src.metadata_extraction.extractor_service import ExtractorService
+from src.metadata_extraction.extractor_service import ExtractorService, ExtractorServiceError
 
 
 class TestExtractorService:
@@ -99,3 +101,40 @@ class TestExtractorService:
         # Assert
         assert service.openai_service == mock_openai_client
         assert service.notion_service == mock_notion_service
+
+    def test_extract_saved_posting(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        mock_openai_client: MagicMock,
+        sample_job_description: str,
+        sample_notion_schema: dict[str, Any],
+    ) -> None:
+        service = ExtractorService(mock_openai_client)
+        crawl = MagicMock(return_value=sample_job_description)
+        monkeypatch.setattr(service, "_crawl_markdown", crawl)
+        settings = SimpleNamespace(
+            PROMPTS_DIRECTORY=Path(__file__).resolve().parents[2] / "data" / "prompts",
+            EXTRACT_METADATA="extract_metadata.txt",
+        )
+        monkeypatch.setattr("src.metadata_extraction.extractor_service.get_settings", lambda: settings)
+        expected = {"Job Title": "Software Engineer", "Company": "Tech Corp", "Remote": True}
+        mock_openai_client.get_structured_response.return_value = expected
+
+        result = service.extract_metadata_from_job_url("https://example.com/job", sample_notion_schema, "test-model")
+
+        crawl.assert_called_once_with("https://example.com/job")
+        mock_openai_client.get_structured_response.assert_called_once()
+        request = mock_openai_client.get_structured_response.call_args.kwargs
+        assert sample_job_description in request["sys_prompt"]
+        assert request["model_name"] == "test-model"
+        assert set(request["schema"]["properties"]) == set(sample_notion_schema) - {"Created Time", "Last Edited"}
+        assert result == expected
+
+    def test_failed_crawl_stops_extraction(
+        self, monkeypatch: pytest.MonkeyPatch, mock_openai_client: MagicMock
+    ) -> None:
+        service = ExtractorService(mock_openai_client)
+        monkeypatch.setattr(service, "_crawl_markdown", MagicMock(side_effect=RuntimeError("unavailable")))
+        with pytest.raises(ExtractorServiceError, match="unavailable"):
+            service.extract_metadata_from_job_url("https://example.com/job", {"Title": {"type": "title"}}, "test-model")
+        mock_openai_client.get_structured_response.assert_not_called()
